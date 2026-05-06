@@ -1,0 +1,196 @@
+CREATE DATABASE ecommerce_system;
+USE ecommerce_system;
+
+-- CUSTOMERS TABLE
+CREATE TABLE Customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(15) NOT NULL,
+    address VARCHAR(200),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CATEGORY TABLE
+CREATE TABLE Category (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL
+);
+
+-- PRODUCTS TABLE
+CREATE TABLE Products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    price INT NOT NULL,
+    stock INT NOT NULL,
+    category_id INT,
+    image VARCHAR(200),
+    FOREIGN KEY (category_id)
+    REFERENCES Category(category_id)
+    ON DELETE SET NULL
+);
+
+-- CART TABLE
+CREATE TABLE Cart (
+    cart_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    quantity INT,
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+    ON DELETE CASCADE
+);
+
+-- ORDERS TABLE
+CREATE TABLE Orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    status VARCHAR(50),
+    order_type VARCHAR(50),
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+    ON DELETE CASCADE
+);
+
+-- ORDER ITEMS TABLE
+CREATE TABLE Order_Items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+    ON DELETE CASCADE
+);
+
+-- PAYMENTS TABLE
+CREATE TABLE Payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    amount INT,
+    method VARCHAR(50),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+    ON DELETE CASCADE
+);
+
+-- RENT REQUESTS TABLE
+CREATE TABLE Rent_Requests (
+    rent_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    rent_months INT,
+    monthly_amount INT,
+    remaining_amount INT,
+    status VARCHAR(50),
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+    ON DELETE CASCADE
+);
+
+-- EXCHANGE REQUESTS TABLE
+CREATE TABLE Exchange_Requests (
+    exchange_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    old_product_name VARCHAR(100),
+    exchange_value INT,
+    status VARCHAR(50),
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+    ON DELETE CASCADE
+);
+
+-- SHIPMENT TABLE
+CREATE TABLE Shipment (
+    shipment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    shipment_date DATE,
+    delivery_date DATE,
+    status VARCHAR(50),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+    ON DELETE CASCADE
+);
+
+-- RETURNS TABLE
+CREATE TABLE Returns (
+    return_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    reason VARCHAR(200),
+    status VARCHAR(50),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+    ON DELETE CASCADE
+);
+
+-- SAMPLE DATA
+INSERT INTO Category (category_name)
+VALUES
+('Electronics'),
+('Mobiles'),
+('Accessories');
+
+INSERT INTO Products (name, price, stock, category_id)
+VALUES
+('Laptop', 50000, 10, 1),
+('Smartphone', 20000, 15, 2),
+('Headphones', 2000, 20, 3);
+
+INSERT INTO Customers (name, email, phone, address)
+VALUES
+('karthigaa', 'karthigaa771@gmail.com', '8428031150', 'Chennai');
+
+-- USEFUL QUERIES
+
+-- VIEW PRODUCTS
+SELECT * FROM Products;
+
+-- ADD TO CART
+INSERT INTO Cart (customer_id, product_id, quantity)
+VALUES (1, 1, 2);
+
+-- PLACE ORDER
+INSERT INTO Orders (customer_id, status, order_type)
+VALUES (1, 'Placed', 'Buy');
+
+-- MAKE PAYMENT
+INSERT INTO Payments (order_id, amount, method)
+VALUES (1, 50000, 'UPI');
+
+-- RENT REQUEST
+INSERT INTO Rent_Requests (
+    customer_id,
+    product_id,
+    rent_months,
+    monthly_amount,
+    remaining_amount,
+    status
+)
+VALUES (1, 1, 6, 8500, 51000, 'Active');
+
+-- EXCHANGE REQUEST
+INSERT INTO Exchange_Requests (
+    customer_id,
+    old_product_name,
+    exchange_value,
+    status
+)
+VALUES (1, 'Old Mobile', 5000, 'Requested');
+
+-- SHIPMENT UPDATE
+UPDATE Shipment
+SET status = 'Delivered'
+WHERE shipment_id = 1;S
